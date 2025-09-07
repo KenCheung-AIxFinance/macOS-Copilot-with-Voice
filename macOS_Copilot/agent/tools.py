@@ -7,6 +7,7 @@ import psutil
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 from langchain.tools import tool
+from .calendar_tool import MacOSCalendarTool
 
 class MacOSTools:
     """macOS系统工具集合"""
@@ -368,4 +369,184 @@ CPU: {cpu_info}
     def get_current_time() -> str:
         """获取当前时间"""
         now = datetime.now()
-        return f"当前时间: {now.strftime('%Y-%m-%d %H:%M:%S')}" 
+        return f"当前时间: {now.strftime('%Y-%m-%d %H:%M:%S')}"
+    
+    # ==================== 日历管理工具 ====================
+    
+    @staticmethod
+    @tool
+    def list_calendars() -> str:
+        """获取所有可用的日历列表"""
+        return MacOSCalendarTool.list_calendars()
+    
+    @staticmethod
+    @tool
+    def create_calendar_event(
+        title: str,
+        start_date: str,
+        end_date: str = None,
+        start_time: str = None,
+        end_time: str = None,
+        calendar_name: str = None,
+        location: str = None,
+        notes: str = None,
+        all_day: bool = False
+    ) -> str:
+        """创建日历事件
+        
+        Args:
+            title: 事件标题
+            start_date: 开始日期 (YYYY-MM-DD)
+            end_date: 结束日期 (YYYY-MM-DD)，如果为空则与开始日期相同
+            start_time: 开始时间 (HH:MM)，如果为空则使用当前时间
+            end_time: 结束时间 (HH:MM)，如果为空则比开始时间晚1小时
+            calendar_name: 日历名称，如果为空则使用默认日历
+            location: 事件地点
+            notes: 事件备注
+            all_day: 是否全天事件
+        """
+        return MacOSCalendarTool.create_calendar_event(
+            title, start_date, end_date, start_time, end_time,
+            calendar_name, location, notes, all_day
+        )
+    
+    @staticmethod
+    @tool
+    def list_events(
+        start_date: str = None,
+        end_date: str = None,
+        calendar_name: str = None,
+        limit: int = 20
+    ) -> str:
+        """列出日历事件
+        
+        Args:
+            start_date: 开始日期 (YYYY-MM-DD)，如果为空则使用今天
+            end_date: 结束日期 (YYYY-MM-DD)，如果为空则使用开始日期后7天
+            calendar_name: 日历名称，如果为空则搜索所有日历
+            limit: 返回事件数量限制
+        """
+        return MacOSCalendarTool.list_events(start_date, end_date, calendar_name, limit)
+    
+    @staticmethod
+    @tool
+    def search_events(
+        query: str,
+        start_date: str = None,
+        end_date: str = None,
+        calendar_name: str = None
+    ) -> str:
+        """搜索日历事件
+        
+        Args:
+            query: 搜索关键词
+            start_date: 开始日期 (YYYY-MM-DD)
+            end_date: 结束日期 (YYYY-MM-DD)
+            calendar_name: 日历名称
+        """
+        return MacOSCalendarTool.search_events(query, start_date, end_date, calendar_name)
+    
+    @staticmethod
+    @tool
+    def delete_event(
+        event_title: str,
+        start_date: str,
+        calendar_name: str = None
+    ) -> str:
+        """删除日历事件
+        
+        Args:
+            event_title: 事件标题
+            start_date: 事件开始日期 (YYYY-MM-DD)
+            calendar_name: 日历名称
+        """
+        return MacOSCalendarTool.delete_event(event_title, start_date, calendar_name)
+    
+    @staticmethod
+    @tool
+    def update_event(
+        old_title: str,
+        start_date: str,
+        new_title: str = None,
+        new_start_date: str = None,
+        new_end_date: str = None,
+        new_start_time: str = None,
+        new_end_time: str = None,
+        new_location: str = None,
+        new_notes: str = None,
+        calendar_name: str = None
+    ) -> str:
+        """更新日历事件
+        
+        Args:
+            old_title: 原事件标题
+            start_date: 原事件开始日期 (YYYY-MM-DD)
+            new_title: 新事件标题
+            new_start_date: 新开始日期
+            new_end_date: 新结束日期
+            new_start_time: 新开始时间
+            new_end_time: 新结束时间
+            new_location: 新地点
+            new_notes: 新备注
+            calendar_name: 日历名称
+        """
+        return MacOSCalendarTool.update_event(
+            old_title, start_date, new_title, new_start_date, new_end_date,
+            new_start_time, new_end_time, new_location, new_notes, calendar_name
+        )
+    
+    @staticmethod
+    @tool
+    def get_today_events(calendar_name: str = None) -> str:
+        """获取今天的事件"""
+        return MacOSCalendarTool.get_today_events(calendar_name)
+    
+    @staticmethod
+    @tool
+    def get_week_events(calendar_name: str = None) -> str:
+        """获取本周的事件"""
+        return MacOSCalendarTool.get_week_events(calendar_name)
+    
+    @staticmethod
+    @tool
+    def create_recurring_event(
+        title: str,
+        start_date: str,
+        end_date: str = None,
+        start_time: str = None,
+        end_time: str = None,
+        recurrence: str = "daily",
+        recurrence_count: int = 10,
+        calendar_name: str = None,
+        location: str = None,
+        notes: str = None
+    ) -> str:
+        """创建重复事件
+        
+        Args:
+            title: 事件标题
+            start_date: 开始日期 (YYYY-MM-DD)
+            end_date: 结束日期 (YYYY-MM-DD)
+            start_time: 开始时间 (HH:MM)
+            end_time: 结束时间 (HH:MM)
+            recurrence: 重复类型 (daily, weekly, monthly, yearly)
+            recurrence_count: 重复次数
+            calendar_name: 日历名称
+            location: 地点
+            notes: 备注
+        """
+        return MacOSCalendarTool.create_recurring_event(
+            title, start_date, end_date, start_time, end_time,
+            recurrence, recurrence_count, calendar_name, location, notes
+        )
+    
+    @staticmethod
+    @tool
+    def get_calendar_statistics(calendar_name: str = None, days: int = 30) -> str:
+        """获取日历统计信息
+        
+        Args:
+            calendar_name: 日历名称
+            days: 统计天数
+        """
+        return MacOSCalendarTool.get_calendar_statistics(calendar_name, days) 
